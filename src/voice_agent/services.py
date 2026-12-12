@@ -28,7 +28,7 @@ def build_stt(cfg: AgentConfig):
         from pipecat.services.openai.stt import OpenAISTTService
 
         return OpenAISTTService(
-            api_key=cfg.api_key("openai"),
+            **_drop_empty(api_key=cfg.api_key("openai"), base_url=cfg.stt_base_url),
             settings=OpenAISTTService.Settings(
                 **_drop_empty(model=model, language=_language(cfg.language))
             ),
@@ -72,6 +72,22 @@ def build_llm(cfg: AgentConfig, system_instruction: str):
 def build_tts(cfg: AgentConfig):
     model = cfg.model_for("tts")
     if cfg.tts_provider == "openai":
+        if cfg.tts_base_url:
+            from pipecat.services.openai.tts import OpenAITTSService
+
+            return OpenAITTSService(
+                api_key=cfg.api_key("openai"),
+                base_url=cfg.tts_base_url,
+                settings=OpenAITTSService.Settings(
+                    **_drop_empty(
+                        model=model,
+                        voice=cfg.tts_voice,
+                        speed=cfg.tts_speed,
+                        instructions=cfg.tts_instructions,
+                    )
+                ),
+            )
+
         from pipecat.services.openai.tts import OpenAIRealtimeTTSService
 
         return OpenAIRealtimeTTSService(

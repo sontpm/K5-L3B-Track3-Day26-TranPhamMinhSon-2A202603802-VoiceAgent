@@ -57,6 +57,25 @@ def test_openai_compatible_base_url(base_env):
     assert "localhost:11434" in str(llm._client.base_url)
 
 
+def test_openai_compatible_stt_and_tts_base_url(base_env):
+    cfg = load_config(
+        {
+            **base_env,
+            "STT_BASE_URL": "https://api.nano-gpt.com/api/v1",
+            "STT_MODEL": "gpt-4o-mini-transcribe",
+            "TTS_BASE_URL": "https://api.nano-gpt.com/api/v1",
+            "TTS_MODEL": "gpt-4o-mini-tts",
+            "TTS_VOICE": "coral",
+        }
+    )
+    stt = build_stt(cfg)
+    tts = build_tts(cfg)
+    assert type(stt).__name__ == "OpenAISTTService"
+    assert type(tts).__name__ == "OpenAITTSService"
+    assert "api.nano-gpt.com" in str(stt._client.base_url)
+    assert "api.nano-gpt.com" in str(tts._client.base_url)
+
+
 def test_tool_registers_on_llm(base_env):
     from voice_agent.knowledge import KnowledgeBase
 
